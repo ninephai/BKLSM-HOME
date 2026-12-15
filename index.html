@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ระบบครัวเรือนและประชากร | เทศบาลตำบลบึงโขงหลง</title>
-<link id="appFavicon" rel="icon" type="image/png" href="logo.png">
-<link id="appTouchIcon" rel="apple-touch-icon" href="logo.png">
+<link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f2a5f'/><polygon points='8,34 32,46 32,12' fill='%23f2c14e'/><polygon points='32,46 56,34 32,12' fill='%23c9971c'/><polygon points='13,35 32,45 32,56 13,46' fill='%23ffffff'/><polygon points='32,45 51,35 51,46 32,56' fill='%23dbe6ff'/></svg>">
+<link id="appTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f2a5f'/><polygon points='8,34 32,46 32,12' fill='%23f2c14e'/><polygon points='32,46 56,34 32,12' fill='%23c9971c'/><polygon points='13,35 32,45 32,56 13,46' fill='%23ffffff'/><polygon points='32,45 51,35 51,46 32,56' fill='%23dbe6ff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
@@ -1168,7 +1170,11 @@ async function initLogin() {
   try {
     const info = await rpc('apiGetPublicInfo', []);
     if (info.officeName) $('#loginOfficeName').textContent = info.officeName;
-    if (info.officeLogo) $('#loginOffice .brand-mark').outerHTML = `<img src="${esc(info.officeLogo)}" alt="โลโก้เทศบาล">`;
+    if (info.officeLogo) {
+      const bm = $('#loginOffice .brand-mark');
+      if (bm) bm.outerHTML = `<img src="${esc(info.officeLogo)}" alt="โลโก้เทศบาล">`;
+      setFavicon(info.officeLogo);
+    }
     S.appUrl = info.appUrl || '';
   } catch (e) { }
   if (USE_API) {
@@ -1235,12 +1241,23 @@ async function refresh(silent) {
   updateBrand();
   return d;
 }
+const DEFAULT_FAVICON = ($('#appFavicon') && $('#appFavicon').getAttribute('href')) || '';
+function setFavicon(src) {
+  const icon = $('#appFavicon'), touch = $('#appTouchIcon');
+  const href = src || DEFAULT_FAVICON;
+  if (icon && href) {
+    icon.type = /^data:image\/svg/.test(href) ? 'image/svg+xml' : 'image/png';
+    icon.href = href;
+  }
+  if (touch && href) touch.href = href;
+}
 function updateBrand() {
   $('#sbOffice').textContent = S.settings.officeName || 'เทศบาลตำบลบึงโขงหลง';
   const logo = S.settings.officeLogo;
   const el = $('#sbLogo');
   if (logo && el.tagName !== 'IMG') { const img = document.createElement('img'); img.id = 'sbLogo'; img.alt = 'โลโก้'; img.src = logo; el.replaceWith(img); }
   else if (logo) el.src = logo;
+  setFavicon(logo);
 }
 function updateCurrentPage() { const p = PAGES[S.page]; if (p && p.update) p.update(); else go(S.page, true); }
 
