@@ -241,8 +241,9 @@ body.page-dashboard #page{padding:12px}
 /* 3D markers */
 .hm-wrap,.sc-wrap{background:none;border:0}
 .hm{position:relative;width:48px;height:54px;animation:dropIn .55s var(--ease) both;transform-origin:bottom center;transition:transform .2s var(--ease);filter:drop-shadow(0 6px 5px rgba(15,23,42,.25))}
-.hm:hover{transform:translateY(-4px) scale(1.12)}
-.hm svg{width:48px;height:48px;display:block}
+@media(hover:hover) and (pointer:fine){.hm:hover{transform:translateY(-4px) scale(1.12)}}
+.hm svg{width:48px;height:48px;display:block;pointer-events:none}
+.hm-badge{pointer-events:none}
 .hm-badge{position:absolute;right:-2px;top:2px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.72rem;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .hm-label{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.82);color:#fff;font-size:.72rem;padding:1px 7px;border-radius:6px;white-space:nowrap;pointer-events:none;font-weight:500}
 .hm.st-followup .hm-badge{animation:alarm 1.4s infinite}
@@ -520,6 +521,17 @@ html, body { overflow-x: clip; scroll-behavior: smooth; }
   .map-bottom .legend::-webkit-scrollbar { display: none; }
   .map-actions { right: 56px; bottom: 56px; gap: 8px; }
   .map-actions .btn { width: 48px; height: 48px; }
+
+  /* ปรับ Popup บนมือถือให้กระชับ อ่านง่าย ปิดสะดวก และไม่ถูกปุ่มลอยทับ */
+  .leaflet-popup-content { width: min(292px, calc(100vw - 40px)) !important; max-width: calc(100vw - 40px) !important; }
+  .pop-head { padding: 11px 32px 8px 12px; gap: 10px; }
+  .pop-body { padding: 6px 12px 11px; }
+  .pop-meta { font-size: .8rem; margin-bottom: 8px; }
+  .pop-actions .btn { font-size: .76rem; padding: 5px 7px; min-height: 34px; }
+  .leaflet-container a.leaflet-popup-close-button { width: 32px; height: 32px; line-height: 30px; font-size: 20px; }
+  .map-wrap.has-popup .map-actions,
+  .map-wrap.has-popup .map-bottom,
+  .map-wrap.has-popup .map-side { opacity: .12; pointer-events: none; transition: opacity .2s; }
 
   .cards .tbl td { overflow-wrap: anywhere; word-break: break-word; }
   .pager { justify-content: center; }
@@ -1302,7 +1314,16 @@ const TILE = {
 function makeMap(el, { center, zoom, type } = {}) {
   if (!window.L) { el.innerHTML = errorState('ไม่สามารถโหลดแผนที่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return null; }
   const oc = officeLL();
-  const map = L.map(el, { zoomControl: false, attributionControl: true, tap: true }).setView(center || oc || [17.9612, 104.0538], zoom || (oc ? Number(S.settings.defaultZoom) || 15 : 13));
+  const map = L.map(el, { zoomControl: false, attributionControl: true, closePopupOnClick: false }).setView(center || oc || [17.9612, 104.0538], zoom || (oc ? Number(S.settings.defaultZoom) || 15 : 13));
+  let popOpenedAt = 0;
+  map.on('popupopen', e => {
+    popOpenedAt = Date.now();
+    if (el.parentElement) el.parentElement.classList.add('has-popup');
+    const pe = e.popup && e.popup.getElement && e.popup.getElement();
+    if (pe) { L.DomEvent.disableClickPropagation(pe); L.DomEvent.disableScrollPropagation(pe); }
+  });
+  map.on('popupclose', () => { if (el.parentElement) el.parentElement.classList.remove('has-popup'); });
+  map.on('click', () => { if (map._popup && Date.now() - popOpenedAt > 420) map.closePopup(); });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
   let layers = [], errCount = 0, errBox = null;
@@ -1675,7 +1696,7 @@ PAGES.dashboard = {
     if (!mk) return;
     DASH.mk = mk;
     bindMapTypeSeg(el, mk);
-    DASH.cluster = L.markerClusterGroup({ maxClusterRadius: 48, showCoverageOnHover: false, spiderfyOnMaxZoom: true, iconCreateFunction: c => {
+    DASH.cluster = L.markerClusterGroup({ maxClusterRadius: 48, showCoverageOnHover: false, spiderfyOnMaxZoom: true, removeOutsideVisibleBounds: false, iconCreateFunction: c => {
       const ms = c.getAllChildMarkers(), n = ms.length, cnt = { visited: 0, pending: 0, followup: 0, scheduled: 0 };
       ms.forEach(m => cnt[m.options.st] = (cnt[m.options.st] || 0) + 1);
       const a = cnt.visited / n * 100, b = a + cnt.pending / n * 100, cc = b + cnt.followup / n * 100;
@@ -1733,8 +1754,10 @@ PAGES.dashboard = {
     const ms = list.map(h => {
       const lbl = `${h.HouseNo} ${h.HeadFirstName}`;
       const m = L.marker([Number(h.Latitude), Number(h.Longitude)], { icon: houseIcon(h.visitStatus, lbl, { showLabel: DASH.showLabels }), st: h.visitStatus, draggable: false, title: houseLabel(h) });
-      m.bindPopup(() => this.popupHTML(h), { maxWidth: 330, minWidth: 270, autoPanPaddingTopLeft: L.point(16, 80), autoPanPaddingBottomRight: L.point(70, 60) });
-      m.on('popupopen', e => { const pe = e.popup.getElement(); hydratePhotos(pe); pe.onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b || !ACT[b.dataset.act]) return; ev.preventDefault(); m.closePopup(); ACT[b.dataset.act](b.dataset.id, b, ev); }; });
+      const isMob = window.innerWidth <= 760;
+      m.bindPopup(() => this.popupHTML(h), { maxWidth: isMob ? 300 : 330, minWidth: isMob ? 240 : 270, closeOnClick: false, autoPan: true, autoPanPaddingTopLeft: isMob ? L.point(10, 60) : L.point(16, 80), autoPanPaddingBottomRight: isMob ? L.point(10, 14) : L.point(70, 60) });
+      m.on('click', ev => { L.DomEvent.stopPropagation(ev); });
+      m.on('popupopen', e => { const pe = e.popup.getElement(); hydratePhotos(pe); pe.onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b || !ACT[b.dataset.act]) return; ev.preventDefault(); ev.stopPropagation(); m.closePopup(); ACT[b.dataset.act](b.dataset.id, b, ev); }; });
       DASH.markers[h.HouseholdId] = m;
       return m;
     });
