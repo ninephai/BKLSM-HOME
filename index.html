@@ -218,7 +218,7 @@ body.page-dashboard #page{padding:12px}
 .map-tools>*{pointer-events:auto}
 .glass{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(15,23,42,.14);border-radius:14px}
 .map-search{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;min-width:min(320px,100%);flex:1;max-width:440px}
-.map-search input{border:0;outline:0;background:transparent;flex:1;min-width:0;padding:8px 0}
+.map-search input{border:0;outline:0;background:transparent;flex:1;min-width:0;padding:8px 0}.map-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .map-filters{display:flex;gap:6px;padding:5px;flex-wrap:wrap}
 .map-filters select{border:0;background:#f1f5fb;border-radius:9px;padding:7px 8px;font-size:.85rem;outline:none}
 .map-side{position:absolute;z-index:500;right:12px;top:72px;display:flex;flex-direction:column;gap:8px}
@@ -499,7 +499,8 @@ html, body { overflow-x: clip; scroll-behavior: smooth; }
   .kpi b { font-size: 1.18rem; }
 
   #dashMapWrap {
-    height: calc(100dvh - var(--topbar) - var(--sat) - var(--mnav-h) - var(--sab) - 96px);
+    height: calc(100vh - var(--topbar) - var(--sat) - var(--mnav-h) - var(--sab) - 96px);
+    height: calc(100svh - var(--topbar) - var(--sat) - var(--mnav-h) - var(--sab) - 96px);
     min-height: 360px;
     border-radius: 14px;
   }
@@ -567,7 +568,7 @@ html, body { overflow-x: clip; scroll-behavior: smooth; }
   .toolbar > .grow:empty { display: none; }
   .toolbar > .input-icon { display: block; flex: 1 1 260px; min-width: 220px; }
   .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #dashMapWrap { height: calc(100dvh - var(--topbar) - 186px); }
+  #dashMapWrap { height: calc(100vh - var(--topbar) - 186px); height: calc(100svh - var(--topbar) - 186px); }
   .map-tools { gap: 6px; }
   .map-search { display: flex; flex: 1 1 260px; min-width: 220px; max-width: none; }
   .map-search input { font-size: 15px; }
@@ -843,15 +844,69 @@ const headName = hh => hh ? `${hh.HeadPrefix || ''}${hh.HeadFirstName || ''} ${h
 const houseLabel = hh => hh ? `บ้านเลขที่ ${hh.HouseNo || '-'} (${headName(hh)})` : '-';
 const resFullName = r => r ? `${r.Prefix || ''}${r.FirstName || ''} ${r.LastName || ''}`.trim() : '-';
 const initials = hh => (hh && hh.HouseNo ? String(hh.HouseNo).slice(0, 4) : '?');
-const comName = id => { const c = S.communities.find(x => x.CommunityId === id); return c ? c.DisplayName : '-'; };
-const officerName = id => { const t = S.officers.find(x => x.OfficerId === id); return t ? `${t.Prefix || ''}${t.FirstName} ${t.LastName}` : '-'; };
-const hhById = id => S.households.find(h => h.HouseholdId === id);
-const resOfHH = id => S.residents.filter(r => r.HouseholdId === id);
+const TH_COLLATOR = new Intl.Collator('th', { numeric: true, sensitivity: 'base' });
+const EMPTY_ARR = Object.freeze([]);
+const IDX = { comById: new Map(), officerById: new Map(), hhById: new Map(), resByHH: new Map(), hhSearch: new Map(), resSearch: new Map(), resAgeGrp: new Map(), hhSorted: [], resSorted: [], ver: 0 };
+function rebuildIndex() {
+  IDX.comById = new Map();
+  for (const c of S.communities) IDX.comById.set(c.CommunityId, c.DisplayName || '-');
+  IDX.officerById = new Map();
+  for (const t of S.officers) IDX.officerById.set(t.OfficerId, `${t.Prefix || ''}${t.FirstName || ''} ${t.LastName || ''}`.trim());
+  IDX.hhById = new Map();
+  for (const h of S.households) IDX.hhById.set(h.HouseholdId, h);
+  IDX.resByHH = new Map();
+  IDX.resSearch = new Map();
+  IDX.resAgeGrp = new Map();
+  const resTextByHH = new Map();
+  for (const r of S.residents) {
+    let arr = IDX.resByHH.get(r.HouseholdId);
+    if (!arr) { arr = []; IDX.resByHH.set(r.HouseholdId, arr); }
+    arr.push(r);
+    const fn = resFullName(r);
+    const cn = IDX.comById.get(r.CommunityId) || '-';
+    IDX.resSearch.set(r.ResidentId, `${fn} ${r.CitizenId || ''} ${r.HouseNo || ''} ${cn} ${r.Occupation || ''} ${r.WelfareRights || ''}`.toLowerCase());
+    IDX.resAgeGrp.set(r.ResidentId, ageGroup(r.BirthDate));
+    let rt = resTextByHH.get(r.HouseholdId);
+    const part = fn + (r.CitizenId ? ' ' + r.CitizenId : '');
+    resTextByHH.set(r.HouseholdId, rt ? rt + ' ' + part : part);
+  }
+  IDX.hhSearch = new Map();
+  for (const h of S.households) {
+    const cn = IDX.comById.get(h.CommunityId) || '-';
+    const rs = resTextByHH.get(h.HouseholdId) || '';
+    IDX.hhSearch.set(h.HouseholdId, `${h.HouseCode || ''} ${h.HouseNo || ''} ${headName(h)} ${h.HeadCitizenId || ''} ${h.Phone || ''} ${h.Address || ''} ${h.VulnerableTags || ''} ${cn} ${rs}`.toLowerCase());
+  }
+  const cmpHouse = (a, b) => TH_COLLATOR.compare(IDX.comById.get(a.CommunityId) || '-', IDX.comById.get(b.CommunityId) || '-') || TH_COLLATOR.compare(String(a.HouseNo || ''), String(b.HouseNo || ''));
+  IDX.hhSorted = S.households.slice().sort(cmpHouse);
+  IDX.resSorted = S.residents.slice().sort(cmpHouse);
+  IDX.ver++;
+  if (typeof DASH !== 'undefined') { DASH.markerPool = null; DASH.lastDrawKey = ''; }
+}
+const comName = id => IDX.comById.get(id) || '-';
+const officerName = id => IDX.officerById.get(id) || '-';
+const hhById = id => IDX.hhById.get(id);
+const resOfHH = id => IDX.resByHH.get(id) || EMPTY_ARR;
 const hhSearchText = hh => {
+  if (!hh) return '';
+  const cached = IDX.hhSearch.get(hh.HouseholdId);
+  if (cached !== undefined) return cached;
   const rs = resOfHH(hh.HouseholdId).map(r => resFullName(r) + ' ' + (r.CitizenId || '')).join(' ');
   return `${hh.HouseCode || ''} ${hh.HouseNo || ''} ${headName(hh)} ${hh.HeadCitizenId || ''} ${hh.Phone || ''} ${hh.Address || ''} ${hh.VulnerableTags || ''} ${comName(hh.CommunityId)} ${rs}`.toLowerCase();
 };
 const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+function bindFastSearch(inp, fn) {
+  if (!inp) return;
+  inp.setAttribute('enterkeyhint', 'search');
+  inp.setAttribute('autocomplete', 'off');
+  let t = null, comp = false;
+  const run = () => { clearTimeout(t); fn(); };
+  const sched = () => { if (comp) return; clearTimeout(t); t = setTimeout(fn, window.innerWidth <= 1024 ? 300 : 200); };
+  inp.addEventListener('compositionstart', () => { comp = true; });
+  inp.addEventListener('compositionend', () => { comp = false; sched(); });
+  inp.addEventListener('input', sched);
+  inp.addEventListener('search', run);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); run(); } });
+}
 const canWrite = () => S.user && S.user.role !== 'executive';
 const isAdmin = () => S.user && S.user.role === 'admin';
 const num = v => (v === '' || v === null || v === undefined || !isFinite(Number(v))) ? null : Number(v);
@@ -1252,7 +1307,7 @@ const opt = (v, l, sel) => `<option value="${esc(v)}" ${String(sel) === String(v
 const opts = (arr, sel, blank) => (blank !== undefined ? opt('', blank, sel) : '') + arr.map(x => Array.isArray(x) ? opt(x[0], x[1], sel) : opt(x, x, sel)).join('');
 const comOpts = (sel, blank = 'ทุกชุมชน/หมู่บ้าน', onlyMine) => opts(S.communities.filter(c => c.Active !== false && c.Active !== 'FALSE').filter(c => !onlyMine || isAdmin() || S.households.some(h => h.CommunityId === c.CommunityId) || c.ResponsibleOfficerId === S.user.officerId).map(c => [c.CommunityId, c.DisplayName]), sel, blank);
 const officerOpts = (sel, blank = '- ไม่ระบุ -') => opts(S.officers.filter(t => t.Active !== false).map(t => [t.OfficerId, `${t.Prefix || ''}${t.FirstName} ${t.LastName}`]), sel, blank);
-function householdOptions(sel, filterFn) { return S.households.filter(filterFn || (() => true)).sort((a, b) => (comName(a.CommunityId) + String(a.HouseNo).padStart(6, '0')).localeCompare(comName(b.CommunityId) + String(b.HouseNo).padStart(6, '0'), 'th')).map(h => opt(h.HouseholdId, `บ้านเลขที่ ${h.HouseNo} · ${headName(h)} (${comName(h.CommunityId)})`, sel)).join(''); }
+function householdOptions(sel, filterFn) { const src = IDX.hhSorted.length === S.households.length ? IDX.hhSorted : S.households; return (filterFn ? src.filter(filterFn) : src).map(h => opt(h.HouseholdId, `บ้านเลขที่ ${h.HouseNo} · ${headName(h)} (${comName(h.CommunityId)})`, sel)).join(''); }
 
 /* ripple effect */
 document.addEventListener('pointerdown', e => {
@@ -1555,7 +1610,7 @@ async function startSession(r) {
   go('dashboard');
   toast('ยินดีต้อนรับ ' + S.user.name, 'ok', 'เข้าสู่ระบบสำเร็จ');
 }
-function wipeState() { Object.assign(S, { token: null, user: null, settings: {}, households: [], residents: [], stats: {}, communities: [], officers: [], plans: [], followUps: [], photoCache: {} }); DASH.mk = null; }
+function wipeState() { Object.assign(S, { token: null, user: null, settings: {}, households: [], residents: [], stats: {}, communities: [], officers: [], plans: [], followUps: [], photoCache: {} }); rebuildIndex(); DASH.mk = null; }
 async function logout() {
   if (!(await confirmBox({ title: 'ออกจากระบบ', message: 'ต้องการออกจากระบบใช่หรือไม่?', okText: 'ออกจากระบบ', icon: 'bi-box-arrow-right', danger: true }))) return;
   try { await rpc('apiLogout', [S.token]); } catch (e) { }
@@ -1575,6 +1630,7 @@ function forceLogout(msg) {
 async function refresh(silent) {
   const d = await api('apiBootstrap');
   Object.assign(S, { user: d.user, settings: d.settings || {}, households: d.households || [], residents: d.residents || [], stats: d.stats || {}, communities: d.communities || [], officers: d.officers || [], plans: d.plans || [], followUps: d.followUps || [], appUrl: d.appUrl || S.appUrl });
+  rebuildIndex();
   if (!silent && S.page) updateCurrentPage();
   updateBrand();
   return d;
@@ -1654,7 +1710,7 @@ document.addEventListener('click', e => {
 <script>
 'use strict';
 /* ============================== DASHBOARD ============================== */
-const DASH = { mk: null, cluster: null, officeMarker: null, meMarker: null, meCircle: null, showLabels: false, filter: { q: '', com: '', status: '', loc: '' }, markers: {} };
+const DASH = { mk: null, cluster: null, officeMarker: null, meMarker: null, meCircle: null, showLabels: false, filter: { q: '', com: '', status: '', loc: '' }, markers: {}, markerPool: null, markerPoolLabels: false, lastDrawKey: '' };
 PAGES.dashboard = {
   render(el) {
     const s = S.stats;
@@ -1673,7 +1729,7 @@ PAGES.dashboard = {
       <div class="map-wrap" id="dashMapWrap">
         <div class="map" id="dashMap"></div>
         <div class="map-tools">
-          <div class="glass map-search"><i class="bi bi-search muted"></i><input id="dmQ" placeholder="ค้นหาบ้านเลขที่ / เจ้าบ้าน / ชื่อประชากร" value="${esc(DASH.filter.q)}" aria-label="ค้นหาครัวเรือนหรือประชากร"><button class="btn ghost sm icon" id="dmFilterBtn" title="ตัวกรอง" style="border:0"><i class="bi bi-funnel"></i></button></div>
+          <div class="glass map-search"><i class="bi bi-search muted"></i><input id="dmQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="ค้นหาบ้านเลขที่ / เจ้าบ้าน / ชื่อประชากร" value="${esc(DASH.filter.q)}" aria-label="ค้นหาครัวเรือนหรือประชากร"><button class="btn ghost sm icon ${DASH.filter.q ? '' : 'hidden'}" id="dmClear" type="button" title="ล้างคำค้นหา" aria-label="ล้างคำค้นหา" style="border:0"><i class="bi bi-x-lg"></i></button><button class="btn ghost sm icon" id="dmFilterBtn" type="button" title="ตัวกรอง" style="border:0"><i class="bi bi-funnel"></i></button></div>
           <div class="glass map-filters" id="dmFilters">
             <select id="dmCom" aria-label="ชุมชน/หมู่บ้าน">${comOpts(DASH.filter.com)}</select>
             <select id="dmStatus" aria-label="สถานะ">${opts(Object.keys(STATUS).map(k => [k, STATUS[k].label]), DASH.filter.status, 'ทุกสถานะ')}</select>
@@ -1706,17 +1762,52 @@ PAGES.dashboard = {
     if (!mk) return;
     DASH.mk = mk;
     bindMapTypeSeg(el, mk);
-    DASH.cluster = L.markerClusterGroup({ maxClusterRadius: 48, showCoverageOnHover: false, spiderfyOnMaxZoom: true, removeOutsideVisibleBounds: false, iconCreateFunction: c => {
+    DASH.cluster = L.markerClusterGroup({ maxClusterRadius: 48, showCoverageOnHover: false, spiderfyOnMaxZoom: true, removeOutsideVisibleBounds: false, chunkedLoading: true, chunkInterval: 100, chunkDelay: 25, iconCreateFunction: c => {
       const ms = c.getAllChildMarkers(), n = ms.length, cnt = { visited: 0, pending: 0, followup: 0, scheduled: 0 };
       ms.forEach(m => cnt[m.options.st] = (cnt[m.options.st] || 0) + 1);
       const a = cnt.visited / n * 100, b = a + cnt.pending / n * 100, cc = b + cnt.followup / n * 100;
       return L.divIcon({ className: 'marker-cluster-custom', iconSize: [46, 46], html: `<div class="mc" style="--a:${a}%;--b:${b}%;--c:${cc}%"><span>${n}</span></div>` });
     } });
     mk.map.addLayer(DASH.cluster);
+    ['.map-tools', '.map-side', '.map-bottom', '.map-actions'].forEach(sel => {
+      const node = el.querySelector(sel);
+      if (node && window.L) { L.DomEvent.disableClickPropagation(node); L.DomEvent.disableScrollPropagation(node); }
+    });
+    DASH.lastDrawKey = '';
     this.drawOffice(); this.drawHouses(true);
-    const upd = () => { DASH.filter = { q: $('#dmQ').value.trim(), com: $('#dmCom').value, status: $('#dmStatus').value, loc: $('#dmLoc').value }; this.drawHouses(false); };
-    $('#dmQ').addEventListener('input', debounce(upd, 250));
-    $('#dmQ').addEventListener('keydown', e => { if (e.key === 'Enter') { upd(); const first = this.filtered().find(hasLoc); if (first) { mk.map.flyTo([first.Latitude, first.Longitude], 18); setTimeout(() => this.openPopup(first.HouseholdId), 900); } } });
+    let dmTimer = null, dmComp = false;
+    const syncClear = () => { const cb = $('#dmClear'); if (cb) cb.classList.toggle('hidden', !$('#dmQ').value); };
+    const upd = () => {
+      clearTimeout(dmTimer);
+      DASH.filter = { q: $('#dmQ').value.trim(), com: $('#dmCom').value, status: $('#dmStatus').value, loc: $('#dmLoc').value };
+      syncClear();
+      return this.drawHouses(false);
+    };
+    const schedUpd = () => {
+      syncClear();
+      if (dmComp) return;
+      clearTimeout(dmTimer);
+      dmTimer = setTimeout(upd, window.innerWidth <= 1024 ? 320 : 220);
+    };
+    $('#dmQ').addEventListener('compositionstart', () => { dmComp = true; });
+    $('#dmQ').addEventListener('compositionend', () => { dmComp = false; schedUpd(); });
+    $('#dmQ').addEventListener('input', schedUpd);
+    $('#dmQ').addEventListener('search', () => upd());
+    $('#dmClear').onclick = () => { $('#dmQ').value = ''; upd(); $('#dmQ').focus(); };
+    $('#dmQ').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('#dmQ').blur();
+        const shown = upd() || [];
+        const first = shown[0];
+        if (first) {
+          mk.map.once('moveend', () => setTimeout(() => this.openPopup(first.HouseholdId), 120));
+          mk.map.flyTo([Number(first.Latitude), Number(first.Longitude)], 18, { duration: .7 });
+        } else if (DASH.filter.q) {
+          toast('ไม่พบครัวเรือนที่มีพิกัดตรงกับคำค้นหา', 'info');
+        }
+      }
+    });
     ['#dmCom', '#dmStatus', '#dmLoc'].forEach(s => $(s).onchange = upd);
     $('#dmFilterBtn').onclick = () => $('#dmFilters').classList.toggle('open');
     $('#dmOffice').onclick = () => { const oc = officeLL(); if (oc) mk.map.flyTo(oc, Number(S.settings.defaultZoom) || 15); else toast('ยังไม่ได้ตั้งค่าพิกัดสำนักงานเทศบาล', 'warn'); };
@@ -1757,22 +1848,38 @@ PAGES.dashboard = {
     DASH.officeMarker = L.marker(oc, { icon: officeIcon(S.settings.officeName), zIndexOffset: 900 }).addTo(mk.map)
       .bindPopup(`<div class="pop-head"><div class="avatar" style="background:var(--navy);color:#fff"><i class="bi bi-bank2"></i></div><div><b>${esc(S.settings.officeName || 'เทศบาลตำบลบึงโขงหลง')}</b><div class="small muted">${esc(S.settings.officeAddress || '')}</div></div></div><div class="pop-body small"><div class="kv"><span>พิกัด</span><span>${oc[0].toFixed(6)}, ${oc[1].toFixed(6)}</span><span>แหล่งที่มา</span><span>${esc(LOC_SRC[S.settings.officeLocationSource] || '-')}</span></div>${isAdmin() ? `<button class="btn sm soft block mt" onclick="openLocationPicker({mode:'office'})"><span><i class="bi bi-pencil"></i> แก้ไขพิกัดสำนักงานเทศบาล</span></button>` : ''}</div>`);
   },
+  getMarker(h) {
+    if (!DASH.markerPool || DASH.markerPoolLabels !== DASH.showLabels) {
+      DASH.markerPool = new Map();
+      DASH.markerPoolLabels = DASH.showLabels;
+    }
+    let m = DASH.markerPool.get(h.HouseholdId);
+    if (m) return m;
+    const lbl = `${h.HouseNo} ${h.HeadFirstName}`;
+    m = L.marker([Number(h.Latitude), Number(h.Longitude)], { icon: houseIcon(h.visitStatus, lbl, { showLabel: DASH.showLabels }), st: h.visitStatus, draggable: false, title: houseLabel(h) });
+    const isMob = window.innerWidth <= 760;
+    m.bindPopup(() => this.popupHTML(h), { maxWidth: isMob ? 300 : 330, minWidth: isMob ? 240 : 270, closeOnClick: false, autoPan: true, autoPanPaddingTopLeft: isMob ? L.point(10, 60) : L.point(16, 80), autoPanPaddingBottomRight: isMob ? L.point(10, 14) : L.point(70, 60) });
+    m.on('click', ev => { L.DomEvent.stopPropagation(ev); });
+    m.on('popupopen', e => { const pe = e.popup.getElement(); hydratePhotos(pe); pe.onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b || !ACT[b.dataset.act]) return; ev.preventDefault(); ev.stopPropagation(); m.closePopup(); ACT[b.dataset.act](b.dataset.id, b, ev); }; });
+    DASH.markerPool.set(h.HouseholdId, m);
+    return m;
+  },
   drawHouses(fit) {
-    const mk = DASH.mk; if (!mk) return;
-    DASH.cluster.clearLayers(); DASH.markers = {};
+    const mk = DASH.mk; if (!mk) return [];
+    const f = DASH.filter;
     const list = this.filtered().filter(hasLoc);
+    const key = `${IDX.ver}|${DASH.showLabels ? 1 : 0}|${f.q}|${f.com}|${f.status}|${f.loc}|${list.length}`;
+    if (!fit && DASH.lastDrawKey === key) return list;
+    DASH.lastDrawKey = key;
+    DASH.cluster.clearLayers(); DASH.markers = {};
     const ms = list.map(h => {
-      const lbl = `${h.HouseNo} ${h.HeadFirstName}`;
-      const m = L.marker([Number(h.Latitude), Number(h.Longitude)], { icon: houseIcon(h.visitStatus, lbl, { showLabel: DASH.showLabels }), st: h.visitStatus, draggable: false, title: houseLabel(h) });
-      const isMob = window.innerWidth <= 760;
-      m.bindPopup(() => this.popupHTML(h), { maxWidth: isMob ? 300 : 330, minWidth: isMob ? 240 : 270, closeOnClick: false, autoPan: true, autoPanPaddingTopLeft: isMob ? L.point(10, 60) : L.point(16, 80), autoPanPaddingBottomRight: isMob ? L.point(10, 14) : L.point(70, 60) });
-      m.on('click', ev => { L.DomEvent.stopPropagation(ev); });
-      m.on('popupopen', e => { const pe = e.popup.getElement(); hydratePhotos(pe); pe.onclick = ev => { const b = ev.target.closest('[data-act]'); if (!b || !ACT[b.dataset.act]) return; ev.preventDefault(); ev.stopPropagation(); m.closePopup(); ACT[b.dataset.act](b.dataset.id, b, ev); }; });
+      const m = this.getMarker(h);
       DASH.markers[h.HouseholdId] = m;
       return m;
     });
-    DASH.cluster.addLayers(ms);
+    if (ms.length) DASH.cluster.addLayers(ms);
     if (fit) { if (officeLL()) mk.map.setView(officeLL(), Number(S.settings.defaultZoom) || 15); else if (ms.length) this.fitAll(); }
+    return list;
   },
   fitAll() {
     const pts = this.filtered().filter(hasLoc).map(h => [Number(h.Latitude), Number(h.Longitude)]);
@@ -1825,7 +1932,7 @@ PAGES.households = {
     </div>
     <div id="hList"></div>`;
     const upd = () => { Object.assign(HHF, { q: $('#hQ').value.trim(), com: $('#hCom').value, status: $('#hStatus').value, loc: $('#hLoc').value, vuln: $('#hVuln').value, page: 1 }); this.list(); };
-    $('#hQ').addEventListener('input', debounce(upd)); ['#hCom', '#hStatus', '#hLoc', '#hVuln'].forEach(s => $(s).onchange = upd);
+    bindFastSearch($('#hQ'), upd); ['#hCom', '#hStatus', '#hLoc', '#hVuln'].forEach(s => $(s).onchange = upd);
     if (canWrite()) {
       $('#hAdd').onclick = () => openHouseholdForm();
       $('#hGps').onclick = () => openLocationPicker({ tab: 'gps' });
@@ -1842,8 +1949,8 @@ PAGES.households = {
   },
   filtered() {
     const q = HHF.q.toLowerCase();
-    return S.households.filter(h => (!q || hhSearchText(h).includes(q)) && (!HHF.com || h.CommunityId === HHF.com) && (!HHF.status || h.visitStatus === HHF.status) && (!HHF.loc || (HHF.loc === 'pinned' ? hasLoc(h) : !hasLoc(h))) && (!HHF.vuln || (HHF.vuln === 'any' ? !!h.VulnerableTags : !h.VulnerableTags)))
-      .sort((a, b) => (comName(a.CommunityId)).localeCompare(comName(b.CommunityId), 'th') || String(a.HouseNo).localeCompare(String(b.HouseNo), 'th', { numeric: true }));
+    const src = IDX.hhSorted.length === S.households.length ? IDX.hhSorted : S.households;
+    return src.filter(h => (!q || hhSearchText(h).includes(q)) && (!HHF.com || h.CommunityId === HHF.com) && (!HHF.status || h.visitStatus === HHF.status) && (!HHF.loc || (HHF.loc === 'pinned' ? hasLoc(h) : !hasLoc(h))) && (!HHF.vuln || (HHF.vuln === 'any' ? !!h.VulnerableTags : !h.VulnerableTags)));
   },
   list() {
     const all = this.filtered(), pages = Math.max(1, Math.ceil(all.length / HHF.size));
@@ -1992,7 +2099,7 @@ PAGES.residents = {
       </div>
       <div id="rList"></div>`;
     const upd = () => { Object.assign(RESF, { q: $('#rQ').value.trim(), com: $('#rCom').value, gender: $('#rGen').value, ageGrp: $('#rAge').value, health: $('#rHealth').value, page: 1 }); this.list(); };
-    $('#rQ').oninput = debounce(upd); ['#rCom', '#rGen', '#rAge', '#rHealth'].forEach(s => $(s).onchange = upd);
+    bindFastSearch($('#rQ'), upd); ['#rCom', '#rGen', '#rAge', '#rHealth'].forEach(s => $(s).onchange = upd);
     if (canWrite()) {
       $('#rAdd').onclick = () => openResidentForm();
       $('#rImport').onclick = () => openImportResidents();
@@ -2007,15 +2114,18 @@ PAGES.residents = {
   },
   filtered() {
     const q = RESF.q.toLowerCase();
-    return S.residents.filter(r => {
-      const txt = `${resFullName(r)} ${r.CitizenId || ''} ${r.HouseNo || ''} ${comName(r.CommunityId)} ${r.Occupation || ''} ${r.WelfareRights || ''}`.toLowerCase();
-      if (q && !txt.includes(q)) return false;
+    const src = IDX.resSorted.length === S.residents.length ? IDX.resSorted : S.residents;
+    return src.filter(r => {
+      if (q) {
+        const txt = IDX.resSearch.get(r.ResidentId) || `${resFullName(r)} ${r.CitizenId || ''} ${r.HouseNo || ''} ${comName(r.CommunityId)} ${r.Occupation || ''} ${r.WelfareRights || ''}`.toLowerCase();
+        if (!txt.includes(q)) return false;
+      }
       if (RESF.com && r.CommunityId !== RESF.com) return false;
       if (RESF.gender && r.Gender !== RESF.gender) return false;
-      if (RESF.ageGrp && ageGroup(r.BirthDate) !== RESF.ageGrp) return false;
+      if (RESF.ageGrp && (IDX.resAgeGrp.get(r.ResidentId) || ageGroup(r.BirthDate)) !== RESF.ageGrp) return false;
       if (RESF.health) { if (RESF.health === 'special') { if (!r.HealthStatus || r.HealthStatus === 'ปกติ') return false; } else if (r.HealthStatus !== RESF.health) return false; }
       return true;
-    }).sort((a, b) => comName(a.CommunityId).localeCompare(comName(b.CommunityId), 'th') || String(a.HouseNo).localeCompare(String(b.HouseNo), 'th', { numeric: true }));
+    });
   },
   list() {
     const all = this.filtered(), pages = Math.max(1, Math.ceil(all.length / RESF.size));
@@ -2184,7 +2294,7 @@ PAGES.visits = {
     </div><div id="vList">${skeleton(6)}</div>`;
     if (canWrite()) { $('#vNew').onclick = () => openVisitForm({}); $('#vGps').onclick = () => openLocationPicker({ tab: 'gps' }); }
     const upd = () => { Object.assign(VIS, { q: $('#vQ').value.trim(), com: $('#vCom').value, result: $('#vRes').value, from: $('#vFrom').value, to: $('#vTo').value }); this.load(); };
-    $('#vQ').addEventListener('input', debounce(() => { VIS.q = $('#vQ').value.trim(); this.draw(); })); ['#vCom', '#vRes', '#vFrom', '#vTo'].forEach(s => $(s).onchange = upd);
+    bindFastSearch($('#vQ'), () => { VIS.q = $('#vQ').value.trim(); this.draw(); }); ['#vCom', '#vRes', '#vFrom', '#vTo'].forEach(s => $(s).onchange = upd);
     this.load();
   },
   data: [],
@@ -2506,7 +2616,7 @@ function openPlanForm(plan, preselect = []) {
   m.$('#pfPool').onclick = e => { const b = e.target.closest('[data-add]'); if (b) { sel.push(b.dataset.add); pool(); selected(); } };
   m.$('#pfSel').onclick = e => { const u = e.target.closest('[data-up]'), r = e.target.closest('[data-rm]'); if (u) { const i = Number(u.dataset.up); [sel[i - 1], sel[i]] = [sel[i], sel[i - 1]]; } if (r) sel.splice(Number(r.dataset.rm), 1); if (u || r) { pool(); selected(); } };
   m.$('#pfAuto').onclick = () => { sel = routeOrder(start() || officeLL(), sel); selected(); toast('จัดลำดับตามครัวเรือนที่ใกล้ที่สุดถัดไป (ระยะเส้นตรง)', 'info'); };
-  m.$('#pfQ').oninput = debounce(pool); m.$('#pfOnly').onchange = pool; m.$('#pfCom').onchange = pool; m.$('#pfF').StartType.onchange = selected;
+  bindFastSearch(m.$('#pfQ'), pool); m.$('#pfOnly').onchange = pool; m.$('#pfCom').onchange = pool; m.$('#pfF').StartType.onchange = selected;
   pool(); selected();
   m.$('#pfSave').onclick = e => { const f = m.$('#pfF'); if (!validateForm(f)) return; if (!sel.length) return toast('กรุณาเลือกครัวเรือนอย่างน้อย 1 หลัง', 'warn'); withBtn(e.currentTarget, async () => {
     const d = formData(f); d.items = sel; if (plan) d.PlanId = plan.PlanId; if (!isAdmin()) d.OfficerId = S.user.officerId;
@@ -2545,7 +2655,7 @@ PAGES.followups = {
       <div class="toolbar">${canWrite() ? '<button class="btn" id="fuNew"><span><i class="bi bi-plus-lg"></i> เปิดเรื่องติดตามช่วยเหลือ</span></button>' : ''}<div class="grow"></div><div class="input-icon"><i class="bi bi-search"></i><input class="input" id="fuQ" placeholder="ค้นหาบ้านเลขที่/เจ้าบ้าน/ปัญหา" value="${esc(FUF.q)}"></div><select class="input" id="fuS" style="width:auto">${opts(FU_STATUS, FUF.status, 'ทุกสถานะ')}</select></div>
       <div class="alert info small mb"><i class="bi bi-info-circle"></i><div>ระบบแสดงความคืบหน้าการช่วยเหลือประชาชนในเขตเทศบาลตำบลบึงโขงหลง การพิจารณาระดับความเร่งด่วนเป็นดุลยพินิจของเจ้าหน้าที่</div></div><div id="fuList"></div>`;
     if (canWrite()) $('#fuNew').onclick = () => openFollowUpForm();
-    $('#fuQ').oninput = debounce(() => { FUF.q = $('#fuQ').value.trim(); this.list(); });
+    bindFastSearch($('#fuQ'), () => { FUF.q = $('#fuQ').value.trim(); this.list(); });
     $('#fuS').onchange = () => { FUF.status = $('#fuS').value; this.list(); };
     $$('[data-fs]', el).forEach(k => k.onclick = () => { FUF.status = FUF.status === k.dataset.fs ? '' : k.dataset.fs; $('#fuS').value = FUF.status; this.list(); });
     this.list();
@@ -2598,7 +2708,7 @@ const GAL = { q: '', com: '', from: '', to: '', data: [], shown: 24 };
 PAGES.gallery = {
   render(el) {
     el.innerHTML = `<div class="toolbar"><div class="input-icon grow" style="min-width:200px"><i class="bi bi-search"></i><input class="input" id="gQ" placeholder="ค้นหาบ้านเลขที่ เจ้าบ้าน หรือคำอธิบายภาพ" value="${esc(GAL.q)}"></div><select class="input" id="gCom" style="width:auto">${comOpts(GAL.com)}</select><input class="input" type="date" id="gFrom" style="width:auto" value="${esc(GAL.from)}" title="ตั้งแต่วันที่"><input class="input" type="date" id="gTo" style="width:auto" value="${esc(GAL.to)}" title="ถึงวันที่"></div><div id="gList">${skeleton(3)}</div>`;
-    $('#gQ').oninput = debounce(() => { GAL.q = $('#gQ').value.trim(); GAL.shown = 24; this.draw(); });
+    bindFastSearch($('#gQ'), () => { GAL.q = $('#gQ').value.trim(); GAL.shown = 24; this.draw(); });
     ['#gCom', '#gFrom', '#gTo'].forEach(s => $(s).onchange = () => { Object.assign(GAL, { com: $('#gCom').value, from: $('#gFrom').value, to: $('#gTo').value, shown: 24 }); this.load(); });
     this.load();
   },
@@ -3118,14 +3228,20 @@ document.addEventListener('DOMContentLoaded', initLogin);
     }
   });
 
-  /* ปรับขนาดแผนที่อัตโนมัติเมื่อย่อ/ขยายหน้าต่างหรือหมุนจอมือถือ-แท็บเล็ต */
-  const fixMap = debounce(() => {
+  /* ปรับขนาดแผนที่อัตโนมัติเมื่อหมุนจอหรือเปลี่ยนความกว้างหน้าต่าง (ไม่ทำงานซ้ำตอนคีย์บอร์ดมือถือเด้งขึ้น) */
+  let lastWinW = window.innerWidth;
+  const fixMap = debounce(force => {
+    const ae = document.activeElement;
+    const typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    const widthChanged = window.innerWidth !== lastWinW;
+    lastWinW = window.innerWidth;
+    if (!force && typing && !widthChanged) return;
     if (typeof DASH !== 'undefined' && DASH.mk && DASH.mk.map) {
       DASH.mk.map.invalidateSize();
     }
-  }, 220);
-  window.addEventListener('resize', fixMap);
-  window.addEventListener('orientationchange', () => setTimeout(fixMap, 300));
+  }, 260);
+  window.addEventListener('resize', () => fixMap(false));
+  window.addEventListener('orientationchange', () => setTimeout(() => fixMap(true), 320));
 
   /* เลื่อนแท็บขั้นตอน (Stepper) ในฟอร์มบันทึกเยี่ยมบ้านให้อยู่ตรงกลางอัตโนมัติบนมือถือ */
   document.addEventListener('click', e => {
