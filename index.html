@@ -478,21 +478,23 @@ html, body { overflow-x: clip; scroll-behavior: smooth; }
 .mobile-nav button.on { color: var(--primary); background: var(--primary-50); font-weight: 600; }
 .mobile-nav button:active { transform: scale(.94); }
 
-/* มือถือ (<= 760px) */
+/* มือถือและแท็บเล็ตจอเล็ก (<= 760px) */
 @media (max-width: 760px) {
   .mobile-nav { display: grid; }
   #page { padding: 12px 12px calc(var(--mnav-h) + 20px + var(--sab)); }
   body.page-dashboard #page { padding: 8px 8px calc(var(--mnav-h) + 10px + var(--sab)); }
 
-  /* ป้องกัน iOS Safari ซูมอัตโนมัติเมื่อแตะช่องกรอก */
+  /* ป้องกัน iOS Safari ซูมอัตโนมัติเมื่อแตะช่องกรอก และแสดงช่องค้นหาเต็มความกว้างเสมอ */
   .input, select.input, textarea.input { font-size: 16px; min-height: 46px; }
   .toolbar { gap: 8px; }
-  .toolbar > .input, .toolbar > select.input, .toolbar > .input-icon { flex: 1 1 140px; min-width: 0; }
-  .toolbar > .grow { display: none; }
+  .toolbar > .grow:empty { display: none; }
+  .toolbar > .input-icon { display: block; flex: 1 1 100% !important; width: 100%; min-width: 0 !important; }
+  .toolbar > .input, .toolbar > select.input { flex: 1 1 140px; min-width: 0; }
+  .toolbar > .alert.grow { flex: 1 1 100%; }
 
-  .kpis { gap: 8px; margin-bottom: 8px; scrollbar-width: none; }
+  .kpis { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; gap: 8px; margin-bottom: 8px; scrollbar-width: none; }
   .kpis::-webkit-scrollbar { display: none; }
-  .kpi { min-width: 146px; padding: 9px 11px; border-radius: 12px; }
+  .kpi { min-width: 146px; scroll-snap-align: start; padding: 9px 11px; border-radius: 12px; }
   .kpi .ic { width: 34px; height: 34px; font-size: 1rem; }
   .kpi b { font-size: 1.18rem; }
 
@@ -502,10 +504,11 @@ html, body { overflow-x: clip; scroll-behavior: smooth; }
     border-radius: 14px;
   }
   .map-tools { top: 8px; left: 8px; right: 8px; gap: 6px; }
-  .map-search { min-width: 100%; max-width: none; padding: 2px 6px 2px 10px; }
-  .map-search input { font-size: 15px; padding: 7px 0; }
+  .map-search { display: flex; flex: 1 1 100%; width: 100%; min-width: 0; max-width: none; padding: 2px 6px 2px 10px; }
+  .map-search input { font-size: 16px; padding: 7px 0; min-width: 0; width: 100%; }
   .map-tools .seg button { padding: 6px 10px; font-size: .8rem; }
-  .map-filters { width: 100%; }
+  .map-filters { display: none; width: 100%; }
+  .map-filters.open { display: flex; }
   .map-filters select { flex: 1 1 100px; font-size: .84rem; min-height: 36px; }
   .map-side { right: 8px; top: 112px; gap: 6px; }
   .map-side .btn { width: 40px; height: 40px; border-radius: 12px; }
@@ -560,8 +563,15 @@ html, body { overflow-x: clip; scroll-behavior: smooth; }
 /* แท็บเล็ต (761px - 1180px) */
 @media (min-width: 761px) and (max-width: 1180px) {
   #page { padding: 16px; }
+  .toolbar { gap: 8px; }
+  .toolbar > .grow:empty { display: none; }
+  .toolbar > .input-icon { display: block; flex: 1 1 260px; min-width: 220px; }
   .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #dashMapWrap { height: calc(100dvh - var(--topbar) - 186px); }
+  .map-tools { gap: 6px; }
+  .map-search { display: flex; flex: 1 1 260px; min-width: 220px; max-width: none; }
+  .map-search input { font-size: 15px; }
+  .map-side { top: 124px; }
 }
 
 /* ==================== DARK MODE (โหมดกลางคืน) ==================== */
