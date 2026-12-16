@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ระบบครัวเรือนและประชากร | เทศบาลตำบลบึงโขงหลง</title>
-<link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f2a5f'/><polygon points='8,34 32,46 32,12' fill='%23f2c14e'/><polygon points='32,46 56,34 32,12' fill='%23c9971c'/><polygon points='13,35 32,45 32,56 13,46' fill='%23ffffff'/><polygon points='32,45 51,35 51,46 32,56' fill='%23dbe6ff'/></svg>">
-<link id="appTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f2a5f'/><polygon points='8,34 32,46 32,12' fill='%23f2c14e'/><polygon points='32,46 56,34 32,12' fill='%23c9971c'/><polygon points='13,35 32,45 32,56 13,46' fill='%23ffffff'/><polygon points='32,45 51,35 51,46 32,56' fill='%23dbe6ff'/></svg>">
+<meta name="theme-color" content="#0f2a5f" id="themeColorMeta">
+<link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f2c14e'/%3E%3Cstop offset='100%25' stop-color='%23c9971c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cg transform='translate(14 14) scale(2.25)' fill='%230b1f47'%3E%3Cpath d='M7.207 1a1 1 0 0 0-1.414 0L.146 6.646a.5.5 0 0 0 .708.708L1 7.207V12.5A1.5 1.5 0 0 0 2.5 14h.55a2.5 2.5 0 0 1-.05-.5V9.415a1.5 1.5 0 0 1-.56-2.475l5.353-5.354z'/%3E%3Cpath d='M8.793 2a1 1 0 0 1 1.414 0L12 3.793V2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3.293l1.854 1.853a.5.5 0 0 1-.708.708L15 8.207V13.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 13.5V8.207l-.146.147a.5.5 0 1 1-.708-.708z'/%3E%3C/g%3E%3C/svg%3E">
+<link id="appTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f2c14e'/%3E%3Cstop offset='100%25' stop-color='%23c9971c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cg transform='translate(14 14) scale(2.25)' fill='%230b1f47'%3E%3Cpath d='M7.207 1a1 1 0 0 0-1.414 0L.146 6.646a.5.5 0 0 0 .708.708L1 7.207V12.5A1.5 1.5 0 0 0 2.5 14h.55a2.5 2.5 0 0 1-.05-.5V9.415a1.5 1.5 0 0 1-.56-2.475l5.353-5.354z'/%3E%3Cpath d='M8.793 2a1 1 0 0 1 1.414 0L12 3.793V2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3.293l1.854 1.853a.5.5 0 0 1-.708.708L15 8.207V13.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 13.5V8.207l-.146.147a.5.5 0 1 1-.708-.708z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -388,9 +389,311 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<style id="responsive-ux-dark">
+:root {
+  --mnav-h: 64px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+
+/* ==================== RESPONSIVE UX/UI ==================== */
+html, body { overflow-x: clip; scroll-behavior: smooth; }
+#login, #app, .main { min-height: 100vh; min-height: 100dvh; }
+.topbar { padding-top: var(--sat); height: calc(var(--topbar) + var(--sat)); }
+.topbar .grow { min-width: 0; }
+.topbar h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar .crumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar { padding-top: var(--sat); padding-bottom: var(--sab); }
+#toasts { top: calc(14px + var(--sat)); }
+.login-side { position: relative; }
+.login-theme-btn { position: absolute; top: calc(16px + var(--sat)); right: 16px; z-index: 5; }
+
+/* เลื่อนลื่นบนหน้าจอสัมผัสและป้องกัน scroll หลุดนอก Modal */
+.kpis, .tabs, .stepper, .tbl-wrap, .modal-b, .sb-nav {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.modal-b { overscroll-behavior: contain; }
+
+/* ปรับคอลัมน์ Modal และกริดอัตโนมัติเมื่อหมุนหน้าจอหรือย่อหน้าต่าง */
+@media (max-width: 1100px) {
+  #pfGrid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 1000px) {
+  #plGrid, #rpGrid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 960px) {
+  #lpGrid, #vfLocGrid, #pdGrid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 860px) {
+  .modal .grid.g2 { grid-template-columns: 1fr; }
+}
+
+/* หน้า Login บนมือถือและแท็บเล็ตแนวตั้ง */
+@media (max-width: 900px) {
+  #login { display: flex; flex-direction: column; }
+  .login-hero { padding: calc(20px + var(--sat)) 20px 22px; }
+  .hero-title { font-size: 1.45rem; margin: 14px 0 6px; }
+  .login-hero p { font-size: .9rem; margin: 0; }
+  .hero-scene { display: none; }
+  .login-side { flex: 1; padding: 22px 18px calc(28px + var(--sab)); align-items: flex-start; }
+  .login-card .office { margin-bottom: 16px; }
+  .login-theme-btn { top: 14px; right: 14px; }
+}
+
+/* แถบเมนูล่างสำหรับมือถือ */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 1100;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, .08);
+  padding: 6px 6px calc(6px + var(--sab));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+.mobile-nav button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  font-family: Prompt, Sarabun, sans-serif;
+  font-size: .7rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color .2s, background .2s, transform .15s;
+}
+.mobile-nav button i { font-size: 1.25rem; line-height: 1.1; }
+.mobile-nav button.on { color: var(--primary); background: var(--primary-50); font-weight: 600; }
+.mobile-nav button:active { transform: scale(.94); }
+
+/* มือถือ (<= 760px) */
+@media (max-width: 760px) {
+  .mobile-nav { display: grid; }
+  #page { padding: 12px 12px calc(var(--mnav-h) + 20px + var(--sab)); }
+  body.page-dashboard #page { padding: 8px 8px calc(var(--mnav-h) + 10px + var(--sab)); }
+
+  /* ป้องกัน iOS Safari ซูมอัตโนมัติเมื่อแตะช่องกรอก */
+  .input, select.input, textarea.input { font-size: 16px; min-height: 46px; }
+  .toolbar { gap: 8px; }
+  .toolbar > .input, .toolbar > select.input, .toolbar > .input-icon { flex: 1 1 140px; min-width: 0; }
+  .toolbar > .grow { display: none; }
+
+  .kpis { gap: 8px; margin-bottom: 8px; scrollbar-width: none; }
+  .kpis::-webkit-scrollbar { display: none; }
+  .kpi { min-width: 146px; padding: 9px 11px; border-radius: 12px; }
+  .kpi .ic { width: 34px; height: 34px; font-size: 1rem; }
+  .kpi b { font-size: 1.18rem; }
+
+  #dashMapWrap {
+    height: calc(100dvh - var(--topbar) - var(--sat) - var(--mnav-h) - var(--sab) - 96px);
+    min-height: 360px;
+    border-radius: 14px;
+  }
+  .map-tools { top: 8px; left: 8px; right: 8px; gap: 6px; }
+  .map-search { min-width: 100%; max-width: none; padding: 2px 6px 2px 10px; }
+  .map-search input { font-size: 15px; padding: 7px 0; }
+  .map-tools .seg button { padding: 6px 10px; font-size: .8rem; }
+  .map-filters { width: 100%; }
+  .map-filters select { flex: 1 1 100px; font-size: .84rem; min-height: 36px; }
+  .map-side { right: 8px; top: 112px; gap: 6px; }
+  .map-side .btn { width: 40px; height: 40px; border-radius: 12px; }
+  .map-bottom { left: 8px; right: 64px; bottom: 12px; }
+  .map-bottom .legend {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    max-width: 100%;
+    padding: 7px 10px;
+    scrollbar-width: none;
+  }
+  .map-bottom .legend::-webkit-scrollbar { display: none; }
+  .map-actions { right: 56px; bottom: 56px; gap: 8px; }
+  .map-actions .btn { width: 48px; height: 48px; }
+
+  .cards .tbl td { overflow-wrap: anywhere; word-break: break-word; }
+  .pager { justify-content: center; }
+
+  .modal-h { padding: 14px 16px; }
+  .modal-b { padding: 14px 16px; }
+  .modal-f { padding: 12px 16px calc(12px + var(--sab)); }
+  .stepper { gap: 6px; scrollbar-width: none; }
+  .stepper::-webkit-scrollbar { display: none; }
+  .stepper button { min-width: max-content; padding: 7px 11px; font-size: .82rem; }
+  #lpMap, #vfMap, #pfMap, #pdMap { min-height: 250px; }
+  .modal .map-wrap { height: 260px !important; min-height: 250px !important; }
+  .kv { grid-template-columns: 1fr; gap: 2px; }
+  .kv > span:nth-child(odd) { font-size: .8rem; margin-top: 6px; }
+
+  #rpOut { padding: 10px; }
+  .paper { padding: 16px 14px; font-size: 13px; }
+  .paper .rh { flex-direction: column; text-align: center; gap: 8px; }
+  .paper .rh > div:last-child { text-align: center !important; }
+  .paper .sum { grid-template-columns: repeat(2, 1fr); }
+  .paper .photos { grid-template-columns: repeat(2, 1fr); }
+  .paper .sign { grid-template-columns: 1fr; gap: 24px; margin-top: 28px; }
+  .paper table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+/* แท็บเล็ต (761px - 1180px) */
+@media (min-width: 761px) and (max-width: 1180px) {
+  #page { padding: 16px; }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #dashMapWrap { height: calc(100dvh - var(--topbar) - 186px); }
+}
+
+/* ==================== DARK MODE (โหมดกลางคืน) ==================== */
+html.dark {
+  color-scheme: dark;
+  --primary: #3b82f6;
+  --primary-50: rgba(59, 130, 246, .16);
+  --primary-100: rgba(59, 130, 246, .28);
+  --bg: #0b1220;
+  --surface: #111b2e;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #24324a;
+  --ok-50: rgba(22, 163, 74, .2);
+  --warn-50: rgba(234, 179, 8, .18);
+  --danger-50: rgba(220, 38, 38, .2);
+  --info-50: rgba(14, 165, 233, .2);
+  --shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 10px 26px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 22px 54px rgba(0, 0, 0, .6);
+}
+
+html.dark body { background: var(--bg); color: var(--text); }
+html.dark a { color: #60a5fa; }
+
+/* Login */
+html.dark #login { background: var(--bg); }
+html.dark .login-side { background: linear-gradient(180deg, #0d1628, #0b1220); }
+html.dark .login-card .office { background: rgba(59, 130, 246, .14); border: 1px solid rgba(59, 130, 246, .25); }
+html.dark .login-card .office img { background: #1e293b; }
+html.dark .demo-box { background: rgba(201, 151, 28, .14); border-color: rgba(242, 193, 78, .45); color: #fde68a; }
+
+/* Topbar & Sidebar & Mobile Nav */
+html.dark .sidebar { background: linear-gradient(180deg, #070e1d 0%, #0d1b36 55%, #070e1d 100%); border-right: 1px solid var(--border); }
+html.dark .topbar { background: rgba(15, 23, 42, .84); border-bottom-color: var(--border); }
+html.dark .mode-pill { background: rgba(201, 151, 28, .2); color: #fde68a; border-color: rgba(242, 193, 78, .4); }
+html.dark .mobile-nav { background: rgba(15, 23, 42, .94); border-top-color: var(--border); box-shadow: 0 -8px 28px rgba(0, 0, 0, .45); }
+html.dark .mobile-nav button.on { color: #60a5fa; background: rgba(59, 130, 246, .18); }
+
+/* Forms & Controls */
+html.dark .field > label { color: #cbd5e1; }
+html.dark .input, html.dark select.input, html.dark textarea.input { background: #0d1628; border-color: var(--border); color: var(--text); }
+html.dark .input::placeholder, html.dark textarea.input::placeholder { color: #64748b; }
+html.dark .input:disabled, html.dark select.input:disabled { background: #162238; color: #94a3b8; }
+html.dark .check { background: #0d1628; border-color: var(--border); }
+html.dark .check:hover { background: var(--primary-50); border-color: var(--primary-100); }
+html.dark .switch span { background: #334155; }
+html.dark .seg { background: #0d1628; border: 1px solid var(--border); }
+html.dark .seg button.on { background: #1e2d48; color: #93c5fd; }
+html.dark .btn.ghost { color: var(--text); border-color: var(--border); }
+html.dark .btn.ghost:hover { background: var(--primary-50); border-color: var(--primary-100); color: #93c5fd; }
+html.dark .btn.soft { background: var(--primary-50); color: #93c5fd; }
+html.dark .btn.soft:hover { background: var(--primary-100); }
+
+/* Cards, KPIs, Badges, Alerts */
+html.dark .card, html.dark .kpi { background: var(--surface); border-color: var(--border); }
+html.dark .kpi .ic { background: rgba(59, 130, 246, .18); background: color-mix(in srgb, var(--kc, #3b82f6) 20%, transparent); }
+html.dark .kpi::after { background: rgba(59, 130, 246, .12); background: color-mix(in srgb, var(--kc, #3b82f6) 14%, transparent); opacity: .9; }
+html.dark .badge { background: #1e293b; color: #cbd5e1; }
+html.dark .badge.ok { background: rgba(22, 163, 74, .22); color: #4ade80; }
+html.dark .badge.warn { background: rgba(234, 179, 8, .22); color: #facc15; }
+html.dark .badge.danger { background: rgba(220, 38, 38, .24); color: #f87171; }
+html.dark .badge.info { background: rgba(14, 165, 233, .22); color: #38bdf8; }
+html.dark .badge.navy { background: rgba(59, 130, 246, .22); color: #93c5fd; }
+html.dark .badge.gray { background: #1e293b; color: #94a3b8; }
+html.dark .chip { background: #162238; border-color: var(--border); color: var(--text); }
+html.dark .alert.warn { background: rgba(234, 179, 8, .14); border-color: rgba(250, 204, 21, .35); color: #fde68a; }
+html.dark .alert.danger { background: rgba(220, 38, 38, .15); border-color: rgba(248, 113, 113, .35); color: #fca5a5; }
+html.dark .alert.info { background: rgba(14, 165, 233, .15); border-color: rgba(56, 189, 248, .35); color: #bae6fd; }
+html.dark .alert.ok { background: rgba(22, 163, 74, .15); border-color: rgba(74, 222, 128, .35); color: #bbf7d0; }
+html.dark .progress { background: #1e293b; }
+html.dark .avatar { background: linear-gradient(135deg, #1e3a6e, #162a52); color: #93c5fd; }
+html.dark .sec-title { color: #93c5fd; border-bottom-color: var(--border); }
+
+/* Tables, Modals, Toasts, Misc */
+html.dark .tbl-wrap { background: var(--surface); border-color: var(--border); }
+html.dark .tbl th { background: #162238; color: #cbd5e1; border-bottom-color: var(--border); }
+html.dark .tbl td { border-bottom-color: #1c2940; }
+html.dark .tbl tbody tr:hover { background: #16243d; }
+@media (max-width: 760px) {
+  html.dark .cards .tbl tr { background: var(--surface); border-color: var(--border); }
+}
+html.dark .modal-back { background: rgba(2, 6, 23, .75); }
+html.dark .modal { background: var(--surface); border: 1px solid var(--border); }
+html.dark .modal-f { background: #0e1729; border-top-color: var(--border); }
+html.dark .toast { background: #162238; color: var(--text); border: 1px solid var(--border); border-left-width: 5px; }
+html.dark .stepper button { background: #0d1628; border-color: var(--border); color: var(--muted); }
+html.dark .stepper button b { background: #1e293b; color: #cbd5e1; }
+html.dark .stepper button.on { background: var(--primary-50); border-color: var(--primary); color: #93c5fd; }
+html.dark .loc-box { background: #0d1628; border-color: var(--border); }
+html.dark .list-item { background: #0e182b; border-color: var(--border); }
+html.dark .list-item:hover { background: #15233d; border-color: var(--primary-100); }
+html.dark .report-type { background: #0e182b; border-color: var(--border); }
+html.dark .report-type.on { background: var(--primary-50); border-color: var(--primary); }
+html.dark .drop { background: #0d1628; border-color: #334155; }
+html.dark .drop:hover { background: var(--primary-50); border-color: var(--primary); }
+html.dark .ph, html.dark .ph-new { background: #0e182b; border-color: var(--border); }
+html.dark .skel { background: linear-gradient(90deg, #162238 25%, #223250 37%, #162238 63%); background-size: 400% 100%; }
+html.dark #stLogoPrev { background: #162238 !important; }
+html.dark #rpOut { background: #090f1c !important; border: 1px solid var(--border); }
+
+/* Map & Leaflet Popups in Dark Mode */
+html.dark .map-wrap { background: #0d1628; border-color: var(--border); }
+html.dark .map-wrap.is-street .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(85%);
+}
+html.dark .glass {
+  background: rgba(15, 23, 42, .88);
+  border-color: rgba(148, 163, 184, .22);
+  color: var(--text);
+}
+html.dark .map-search input { color: var(--text); }
+html.dark .map-filters select { background: #1e293b; color: var(--text); }
+html.dark .map-side .btn { background: #111b2e; color: var(--text); border: 1px solid var(--border); }
+html.dark .map-side .btn:hover { color: #60a5fa; }
+html.dark .map-side .btn.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+html.dark .map-err { background: rgba(11, 18, 32, .86); }
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip { background: #111b2e; color: var(--text); border: 1px solid var(--border); }
+html.dark .pop-head { background: linear-gradient(135deg, rgba(59, 130, 246, .2), #111b2e); }
+html.dark .leaflet-control-zoom a { background: #111b2e; color: var(--text); border-color: var(--border); }
+html.dark .leaflet-control-zoom a:hover { background: #1e2d48; }
+html.dark .leaflet-control-attribution { background: rgba(15, 23, 42, .78) !important; color: #94a3b8 !important; }
+html.dark .leaflet-control-attribution a { color: #60a5fa !important; }
+html.dark .leaflet-control-scale-line { background: rgba(15, 23, 42, .8); color: #e2e8f0; border-color: #64748b; }
+
+/* กระดาษรายงาน A4 คงพื้นหลังสีขาวและตัวอักษรสีเข้มเสมอเพื่อความถูกต้องของเอกสารราชการ */
+html.dark .paper { background: #fff; color: #111; }
+html.dark .paper th { background: #eef2fb; color: #111; }
+html.dark .paper td { color: #111; }
+
+/* ยืนยันรูปแบบการพิมพ์ A4 คงเดิม 100% */
+@media print {
+  .mobile-nav, .login-theme-btn { display: none !important; }
+  html.dark body { background: #fff !important; color: #111 !important; }
+  #printRoot .paper .rh { flex-direction: row; text-align: left; }
+  #printRoot .paper .sum { grid-template-columns: repeat(4, 1fr); }
+  #printRoot .paper .photos { grid-template-columns: repeat(3, 1fr); }
+  #printRoot .paper .sign { grid-template-columns: 1fr 1fr; }
+  #printRoot .paper table { display: table; white-space: normal; }
+}
+</style>
 </head>
 <body>
-<div id="boot"><div><div class="logo-spin"><svg width="54" height="54" viewBox="0 0 64 64"><polygon points="5,35 32,49 32,12" fill="#f2c14e"/><polygon points="32,49 59,35 32,12" fill="#c9971c"/><polygon points="10,36 32,47 32,60 10,49" fill="#fff"/><polygon points="32,47 54,36 54,49 32,60" fill="#dbe6ff"/></svg></div><p>เทศบาลตำบลบึงโขงหลง<br><small>กำลังโหลดระบบข้อมูลครัวเรือนและประชากร...</small></p></div></div>
+<div id="boot"><div><div class="logo-spin" style="background:linear-gradient(135deg,#f2c14e,#c9971c);box-shadow:0 14px 34px rgba(201,151,28,.35)"><svg width="50" height="50" viewBox="0 0 16 16" fill="#0b1f47" aria-hidden="true"><path d="M7.207 1a1 1 0 0 0-1.414 0L.146 6.646a.5.5 0 0 0 .708.708L1 7.207V12.5A1.5 1.5 0 0 0 2.5 14h.55a2.5 2.5 0 0 1-.05-.5V9.415a1.5 1.5 0 0 1-.56-2.475l5.353-5.354z"/><path d="M8.793 2a1 1 0 0 1 1.414 0L12 3.793V2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v3.293l1.854 1.853a.5.5 0 0 1-.708.708L15 8.207V13.5a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 13.5V8.207l-.146.147a.5.5 0 1 1-.708-.708z"/></svg></div><p>เทศบาลตำบลบึงโขงหลง<br><small>กำลังโหลดระบบข้อมูลครัวเรือนและประชากร...</small></p></div></div>
 
 <!-- ================= LOGIN ================= -->
 <section id="login" class="hidden">
@@ -404,6 +707,7 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}
     <div class="hero-feats"><span class="chip"><i class="bi bi-geo-alt-fill"></i> ปักหมุดครัวเรือน 3D</span><span class="chip"><i class="bi bi-people-fill"></i> ทะเบียนประชากรรายบุคคล</span><span class="chip"><i class="bi bi-crosshair"></i> GPS ณ จุดที่ยืน</span><span class="chip"><i class="bi bi-signpost-2-fill"></i> วางแผนลงพื้นที่</span><span class="chip"><i class="bi bi-shield-lock-fill"></i> ปลอดภัยตามสิทธิ์</span></div>
   </div>
   <div class="login-side">
+    <button type="button" class="btn ghost icon login-theme-btn" id="loginThemeBtn" title="สลับโหมดกลางวัน/กลางคืน" aria-label="สลับโหมดกลางวัน/กลางคืน"><i class="bi bi-moon-stars-fill"></i></button>
     <div class="login-card">
       <div class="office" id="loginOffice"><div class="brand-mark" style="width:46px;height:46px;font-size:1.3rem"><i class="bi bi-bank2"></i></div><div><b class="ff-head" id="loginOfficeName">เทศบาลตำบลบึงโขงหลง</b><div class="small muted">ระบบสารสนเทศข้อมูลครัวเรือนและประชากร</div></div></div>
       <h2>เข้าสู่ระบบ</h2>
@@ -435,10 +739,12 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}
       <button class="btn ghost icon" id="sbToggle" aria-label="เปิด/ปิดเมนู"><i class="bi bi-list"></i></button>
       <div class="grow"><h1 id="pageTitle"><i class="bi bi-map-fill"></i> Dashboard</h1><div class="crumb" id="pageCrumb"></div></div>
       <span class="mode-pill hidden" id="modePill"><i class="bi bi-cone-striped"></i> โหมดทดลอง</span>
+      <button class="btn ghost icon" id="themeToggle" title="สลับโหมดกลางวัน/กลางคืน" aria-label="สลับโหมดกลางวัน/กลางคืน"><i class="bi bi-moon-stars-fill"></i></button>
       <button class="btn ghost icon" id="refreshBtn" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล"><i class="bi bi-arrow-clockwise"></i></button>
     </header>
     <main id="page"></main>
   </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="เมนูลัดมือถือ"></nav>
 </section>
 
 <div id="toasts" aria-live="polite"></div>
@@ -1007,6 +1313,7 @@ function makeMap(el, { center, zoom, type } = {}) {
     cur = t; layers.forEach(l => map.removeLayer(l)); layers = [];
     const base = t === 'street' ? TILE.street() : TILE.satellite(); base.on('tileerror', onErr); base.on('load', () => errCount = 0); layers.push(base.addTo(map));
     if (t === 'hybrid') layers.push(TILE.labels().addTo(map));
+    if (wrap) wrap.classList.toggle('is-street', t === 'street');
   }
   setType(cur);
   setTimeout(() => map.invalidateSize(), 60);
@@ -1242,14 +1549,8 @@ async function refresh(silent) {
   return d;
 }
 const DEFAULT_FAVICON = ($('#appFavicon') && $('#appFavicon').getAttribute('href')) || '';
-function setFavicon(src) {
-  const icon = $('#appFavicon'), touch = $('#appTouchIcon');
-  const href = src || DEFAULT_FAVICON;
-  if (icon && href) {
-    icon.type = /^data:image\/svg/.test(href) ? 'image/svg+xml' : 'image/png';
-    icon.href = href;
-  }
-  if (touch && href) touch.href = href;
+function setFavicon() {
+  /* คงไอคอน Title สีทองตามแบบไว้เสมอ */
 }
 function updateBrand() {
   $('#sbOffice').textContent = S.settings.officeName || 'เทศบาลตำบลบึงโขงหลง';
@@ -2688,6 +2989,124 @@ PAGES.settings = {
 /* ============================== START ============================== */
 window.addEventListener('error', e => console.error(e.error || e.message));
 document.addEventListener('DOMContentLoaded', initLogin);
+</script>
+<script>
+'use strict';
+/* ============================== Dark Mode & Responsive UX Enhancement ============================== */
+(function enhanceUXAndTheme() {
+  /* ไม่ใช้ localStorage/sessionStorage ตามนโยบายความปลอดภัยของระบบ — เก็บสถานะธีมในหน่วยความจำ */
+  let currentTheme = 'light';
+
+  function applyTheme(theme, notify) {
+    currentTheme = theme === 'dark' ? 'dark' : 'light';
+    const isDark = currentTheme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    const meta = document.getElementById('themeColorMeta');
+    if (meta) meta.setAttribute('content', isDark ? '#0b1220' : '#0f2a5f');
+
+    ['themeToggle', 'loginThemeBtn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.innerHTML = isDark ? '<i class="bi bi-sun-fill" style="color:#f2c14e"></i>' : '<i class="bi bi-moon-stars-fill"></i>';
+      const label = isDark ? 'สลับเป็นโหมดกลางวัน (Light Mode)' : 'สลับเป็นโหมดกลางคืน (Dark Mode)';
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    });
+
+    if (notify && typeof toast === 'function') {
+      toast(isDark ? 'เปิดใช้งานโหมดกลางคืน (Dark Mode)' : 'เปิดใช้งานโหมดกลางวัน (Light Mode)', 'info');
+    }
+  }
+
+  function toggleTheme() {
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('#themeToggle, #loginThemeBtn')) {
+      toggleTheme();
+    }
+  });
+
+  /* เมนูลัดแถบล่างสำหรับมือถือ */
+  const mNavItems = [
+    { id: 'dashboard', icon: 'bi-map-fill', label: 'แผนที่' },
+    { id: 'households', icon: 'bi-houses-fill', label: 'ครัวเรือน' },
+    { id: 'residents', icon: 'bi-people-fill', label: 'ประชากร' },
+    { id: 'visits', icon: 'bi-house-heart-fill', label: 'เยี่ยมบ้าน' },
+    { id: '__drawer', icon: 'bi-grid-fill', label: 'เมนูอื่น' }
+  ];
+
+  function renderMobileNav() {
+    const nav = document.getElementById('mobileNav');
+    if (!nav || !S.user) return;
+    nav.innerHTML = mNavItems.map(item =>
+      `<button type="button" data-mnav="${item.id}" class="${S.page === item.id ? 'on' : ''}">` +
+      `<i class="bi ${item.icon}"></i><span>${item.label}</span></button>`
+    ).join('');
+  }
+
+  function syncMobileNav(page) {
+    const nav = document.getElementById('mobileNav');
+    if (!nav) return;
+    const isPrimary = mNavItems.some(x => x.id === page);
+    nav.querySelectorAll('button[data-mnav]').forEach(btn => {
+      const id = btn.dataset.mnav;
+      btn.classList.toggle('on', id === page || (!isPrimary && id === '__drawer'));
+    });
+  }
+
+  const origBuildShell = window.buildShell;
+  if (typeof origBuildShell === 'function') {
+    window.buildShell = function () {
+      origBuildShell.apply(this, arguments);
+      renderMobileNav();
+    };
+  }
+
+  const origGo = window.go;
+  if (typeof origGo === 'function') {
+    window.go = function () {
+      const res = origGo.apply(this, arguments);
+      syncMobileNav(S.page);
+      return res;
+    };
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('#mobileNav button[data-mnav]');
+    if (!btn) return;
+    const target = btn.dataset.mnav;
+    if (target === '__drawer') {
+      document.body.classList.toggle('drawer');
+    } else {
+      document.body.classList.remove('drawer');
+      go(target);
+    }
+  });
+
+  /* ปรับขนาดแผนที่อัตโนมัติเมื่อย่อ/ขยายหน้าต่างหรือหมุนจอมือถือ-แท็บเล็ต */
+  const fixMap = debounce(() => {
+    if (typeof DASH !== 'undefined' && DASH.mk && DASH.mk.map) {
+      DASH.mk.map.invalidateSize();
+    }
+  }, 220);
+  window.addEventListener('resize', fixMap);
+  window.addEventListener('orientationchange', () => setTimeout(fixMap, 300));
+
+  /* เลื่อนแท็บขั้นตอน (Stepper) ในฟอร์มบันทึกเยี่ยมบ้านให้อยู่ตรงกลางอัตโนมัติบนมือถือ */
+  document.addEventListener('click', e => {
+    const stBtn = e.target.closest('#vfSteps button, #vfNext, #vfPrev');
+    if (!stBtn) return;
+    setTimeout(() => {
+      const active = document.querySelector('#vfSteps button.on');
+      if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, 60);
+  });
+
+  /* เริ่มต้นธีมตามค่าเริ่มต้น (Light Mode) */
+  applyTheme('light', false);
+})();
 </script>
 </body>
 </html>
